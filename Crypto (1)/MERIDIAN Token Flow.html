@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>MERIDIAN Three-Party Value Flow Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --ink: #14171c;
+    --ink-2: #3a4150;
+    --ink-3: #6b7385;
+    --rule: #d9d6cd;
+
+    --firm: #1d4e8a;       /* deep blue */
+    --firm-bg: #eef3fb;
+    --employee: #1f6a4d;   /* deep green */
+    --employee-bg: #ecf4ee;
+    --client: #9a5a13;     /* burnt amber */
+    --client-bg: #faf1e3;
+    --regulator: #876423;  /* ochre */
+    --regulator-bg: #f7efde;
+    --ai: #4a4a4a;
+    --ai-bg: #f0eee8;
+    --contract: #3f2d8a;   /* indigo */
+    --contract-bg: #ecebf7;
+    --pool: #8a2d2d;       /* deep red */
+    --pool-bg: #f7eaea;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 56px 56px 80px;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 14px;
+  }
+  h1.figure-title {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .figure-sub {
+    font-size: 15px;
+    color: var(--ink-2);
+    margin: 0 0 36px;
+    max-width: 880px;
+    line-height: 1.5;
+  }
+  .figure-frame {
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 28px 28px 20px;
+    box-shadow: 0 1px 0 rgba(20, 23, 28, 0.02), 0 8px 28px -16px rgba(20, 23, 28, 0.12);
+  }
+  .figure-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .caption {
+    margin: 22px 4px 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .caption strong {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: #fafaf6;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .legend-swatch {
+    width: 22px;
+    height: 2px;
+    background: var(--ink-2);
+  }
+  .legend-swatch.dashed {
+    background: repeating-linear-gradient(to right, var(--contract) 0 4px, transparent 4px 8px);
+    height: 2px;
+  }
+  .legend-swatch.solid-arrow {
+    background: var(--ink-2);
+  }
+
+  /* SVG type styles — set via class so we control everything */
+  svg text {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    fill: var(--ink);
+  }
+  svg .node-title {
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.005em;
+  }
+  svg .node-sub {
+    font-weight: 400;
+    font-size: 11.5px;
+    fill: var(--ink-2);
+  }
+  svg .node-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: var(--ink-3);
+  }
+  svg .edge-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--ink-2);
+    letter-spacing: 0.02em;
+  }
+  svg .edge-step {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--ink);
+    letter-spacing: 0.04em;
+  }
+  svg .sig-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    fill: var(--contract);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <p class="eyebrow">Figure 1 · System Architecture</p>
+    <h1 class="figure-title">MERIDIAN Three-Party Value Flow Architecture</h1>
+    <p class="figure-sub">A multi-signature consensus model coordinating firm, employee, and client wallets through an on-chain escrow contract with continuous AI anomaly detection and read-only regulatory access.</p>
+
+    <div class="figure-frame">
+      <svg class="figure-svg" viewBox="0 0 1340 820" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MERIDIAN three-party value flow architecture diagram">
+        <defs>
+          <!-- Solid value-flow arrowhead -->
+          <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3a4150" />
+          </marker>
+          <!-- Dashed signature arrowhead -->
+          <marker id="arrow-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3f2d8a" />
+          </marker>
+          <!-- Subtle drop shadow for cards -->
+          <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#14171c" flood-opacity="0.06"/>
+          </filter>
+        </defs>
+
+        <!-- =========== EDGES (drawn first so nodes sit on top) =========== -->
+        <!-- Solid value flows -->
+        <!-- 1. Firm -> Employee : PERFORM tokens -->
+        <path d="M 540 215 C 380 260, 270 380, 235 540" fill="none" stroke="#3a4150" stroke-width="1.5" marker-end="url(#arrow-solid)" />
+        <!-- 4. Firm -> Client : on-chain tracking -->
+        <path d="M 800 215 C 960 260, 1075 380, 1115 540" fill="none" stroke="#3a4150" stroke-width="1.5" marker-end="url(#arrow-solid)" />
+        <!-- 6. Contract -> Compensation Pool : STAKE auto-slash -->
+        <path d="M 670 530 L 670 660" fill="none" stroke="#3a4150" stroke-width="1.5" marker-end="url(#arrow-solid)" />
+
+        <!-- Signature flows (dashed) into the contract -->
+        <!-- Sig 1: Client -> Contract -->
+        <path d="M 1075 595 C 940 540, 820 500, 760 470" fill="none" stroke="#3f2d8a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-sig)" />
+        <!-- Sig 2: Firm -> Contract -->
+        <path d="M 670 220 L 670 340" fill="none" stroke="#3f2d8a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-sig)" />
+        <!-- Sig 3: Employee/Verifier -> Contract -->
+        <path d="M 270 595 C 400 540, 525 500, 585 470" fill="none" stroke="#3f2d8a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-sig)" />
+
+        <!-- Edge labels: value flows -->
+        <g class="edge-step">
+          <text x="318" y="350">1 · PERFORM tokens</text>
+          <text x="318" y="366" class="edge-label">auto-mint on KPI</text>
+        </g>
+        <g class="edge-step">
+          <text x="930" y="350">4 · On-chain tracking</text>
+          <text x="930" y="366" class="edge-label">read visibility</text>
+        </g>
+        <g class="edge-step">
+          <text x="690" y="600">6 · STAKE auto-slash</text>
+          <text x="690" y="616" class="edge-label">on verified damage</text>
+        </g>
+
+        <!-- Dashed signature labels — paired with the step they carry -->
+        <text class="sig-label" x="495" y="528">Sig 3 · Verifier</text>
+        <text class="edge-label" x="430" y="546">2 · KPI work output (immutable on-chain)</text>
+
+        <text class="sig-label" x="690" y="295" text-anchor="middle">Sig 2 · Firm multi-sig</text>
+        <text class="edge-label" x="690" y="313" text-anchor="middle">approves token release</text>
+
+        <text class="sig-label" x="805" y="528">Sig 1 · Client</text>
+        <text class="edge-label" x="805" y="546">3 · VND escrow (3-party consensus)</text>
+
+        <!-- =========== NODES =========== -->
+
+        <!-- AI Anomaly Detection (top-left) -->
+        <g filter="url(#card-shadow)">
+          <rect x="40" y="60" width="260" height="118" rx="4" fill="var(--ai-bg)" stroke="#4a4a4a" stroke-width="1.2"/>
+          <text class="node-tag" x="58" y="86">Monitoring</text>
+          <text class="node-title" x="58" y="108">AI Anomaly Detection</text>
+          <text class="node-sub" x="58" y="132">Continuous monitoring layer</text>
+          <text class="node-sub" x="58" y="150">with human-in-the-loop verifier</text>
+        </g>
+
+        <!-- VN Financial Firm (top-center) -->
+        <g filter="url(#card-shadow)">
+          <rect x="540" y="80" width="260" height="140" rx="4" fill="var(--firm-bg)" stroke="var(--firm)" stroke-width="1.5"/>
+          <text class="node-tag" x="558" y="106" fill="var(--firm)">Issuer</text>
+          <text class="node-title" x="558" y="128" fill="var(--firm)">VN Financial Firm</text>
+          <text class="node-sub" x="558" y="152">CEO + Chairman + Dept. Head</text>
+          <text class="node-sub" x="558" y="170">multi-signature approvers</text>
+          <text class="node-sub" x="558" y="196" font-style="italic">Mints PERFORM · approves release</text>
+        </g>
+
+        <!-- Regulator Node (top-right) -->
+        <g filter="url(#card-shadow)">
+          <rect x="1040" y="60" width="260" height="118" rx="4" fill="var(--regulator-bg)" stroke="var(--regulator)" stroke-width="1.2"/>
+          <text class="node-tag" x="1058" y="86" fill="var(--regulator)">Oversight · read-only</text>
+          <text class="node-title" x="1058" y="108" fill="var(--regulator)">Regulator Node</text>
+          <text class="node-sub" x="1058" y="132">Immutable audit-trail access</text>
+          <text class="node-sub" x="1058" y="150">Decree 13/2023 compliance</text>
+        </g>
+
+        <!-- 3-Party Smart Contract (center, hexagon) -->
+        <g filter="url(#card-shadow)">
+          <polygon points="540,420 600,340 740,340 800,420 740,500 600,500" fill="var(--contract-bg)" stroke="var(--contract)" stroke-width="1.5"/>
+          <text class="node-tag" x="670" y="365" fill="var(--contract)" text-anchor="middle">Consensus Layer</text>
+          <text class="node-title" x="670" y="388" fill="var(--contract)" text-anchor="middle">3-Party Smart Contract</text>
+          <text class="node-sub" x="670" y="410" text-anchor="middle">Hyperledger Fabric · Proof-of-Authority</text>
+          <text class="node-sub" x="670" y="430" text-anchor="middle" font-style="italic">Releases funds only when</text>
+          <text class="node-sub" x="670" y="446" text-anchor="middle" font-style="italic">3 signatures collected</text>
+        </g>
+
+        <!-- Employee + Wallet (bottom-left) -->
+        <g filter="url(#card-shadow)">
+          <rect x="100" y="585" width="270" height="150" rx="4" fill="var(--employee-bg)" stroke="var(--employee)" stroke-width="1.5"/>
+          <text class="node-tag" x="118" y="611" fill="var(--employee)">Performer</text>
+          <text class="node-title" x="118" y="633" fill="var(--employee)">Employee + Wallet</text>
+          <text class="node-sub" x="118" y="658">Receives PERFORM (PRFM)</text>
+          <text class="node-sub" x="118" y="676">Holds STAKE bond</text>
+          <text class="node-sub" x="118" y="694">Redeems to VND privately</text>
+          <text class="node-sub" x="118" y="718" font-style="italic" fill="var(--ink-3)">Acts as on-chain verifier</text>
+        </g>
+
+        <!-- Client + Wallet (bottom-right) -->
+        <g filter="url(#card-shadow)">
+          <rect x="970" y="585" width="270" height="150" rx="4" fill="var(--client-bg)" stroke="var(--client)" stroke-width="1.5"/>
+          <text class="node-tag" x="988" y="611" fill="var(--client)">Capital Provider</text>
+          <text class="node-title" x="988" y="633" fill="var(--client)">Client + Wallet</text>
+          <text class="node-sub" x="988" y="658">Sends VND to escrow</text>
+          <text class="node-sub" x="988" y="676">Tracks investment on-chain</text>
+          <text class="node-sub" x="988" y="694">Real-time transparency</text>
+          <text class="node-sub" x="988" y="718" font-style="italic" fill="var(--ink-3)">Signs release on delivery</text>
+        </g>
+
+        <!-- Compensation Pool (bottom-center) -->
+        <g filter="url(#card-shadow)">
+          <rect x="555" y="665" width="230" height="92" rx="4" fill="var(--pool-bg)" stroke="var(--pool)" stroke-width="1.2"/>
+          <text class="node-tag" x="573" y="690" fill="var(--pool)">Recourse</text>
+          <text class="node-title" x="573" y="712" fill="var(--pool)">Compensation Pool</text>
+          <text class="node-sub" x="573" y="736">Slashed STAKE recycled</text>
+        </g>
+
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch solid-arrow"></span> Value flow (tokens / VND / data)</div>
+        <div class="legend-item"><span class="legend-swatch dashed"></span> Signature flow (multi-sig consensus)</div>
+        <div class="legend-item"><span style="display:inline-block;width:10px;height:10px;background:var(--firm-bg);border:1.2px solid var(--firm);"></span> Issuer / firm</div>
+        <div class="legend-item"><span style="display:inline-block;width:10px;height:10px;background:var(--employee-bg);border:1.2px solid var(--employee);"></span> Performer</div>
+        <div class="legend-item"><span style="display:inline-block;width:10px;height:10px;background:var(--client-bg);border:1.2px solid var(--client);"></span> Capital provider</div>
+        <div class="legend-item"><span style="display:inline-block;width:10px;height:10px;background:var(--contract-bg);border:1.2px solid var(--contract);"></span> Consensus layer</div>
+      </div>
+
+      <p class="caption"><strong>Figure 1.</strong> MERIDIAN three-party value flow with multi-signature consensus on a Hyperledger Fabric Proof-of-Authority chain. PERFORM tokens are minted to the employee on KPI verification (1); KPI work output is recorded immutably on-chain (2); the client's VND collateral is held in three-party escrow (3); the regulator receives read-only on-chain visibility (4); and STAKE bonds are auto-slashed into a recycled compensation pool on verified damage (6). <em>Source: Author, 2026.</em></p>
+    </div>
+  </div>
+</body>
+</html>
